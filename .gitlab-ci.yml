@@ -1,0 +1,21 @@
+stages:
+  - ai_review
+
+ai_code_review:
+  stage: ai_review
+  image: python:3.11-slim
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+      when: on_success
+    - when: never
+  variables:
+    AI_REVIEW_ENABLE: "true"
+    ARK_CHAT_COMPLETIONS_URL: "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
+    ARK_MODEL: "glm-4-7-251222"
+    AI_REVIEW_MAX_FILES: "30"
+    AI_REVIEW_MAX_TOTAL_CHARS: "120000"
+    AI_REVIEW_MAX_FILE_CHARS: "8000"
+    AI_REVIEW_SKIP_MARKER: "[skip ai review]"
+  script:
+    - python3 ai_review.py
+  allow_failure: true
